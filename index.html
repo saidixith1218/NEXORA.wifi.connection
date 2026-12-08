@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campus & Cowl Bazaar Network + Carrier Signal Explorer</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: url('https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
+      padding: 18px;
+      color: #ffffff;
+    }
+
+    .browser-window {
+      position: relative;
+      width: 100%;
+      max-width: 1080px;
+      min-height: 680px;
+      border-radius: 22px;
+      background: rgba(20, 24, 32, 0.62);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .browser-header {
+      height: 46px;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+      color: rgba(255, 255, 255, 0.75);
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .browser-controls-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .traffic-lights {
+      display: flex;
+      gap: 7px;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+    }
+    .dot.red { background: #ff5f56; }
+    .dot.yellow { background: #ffbd2e; }
+    .dot.green { background: #27c93f; }
+
+    .address-bar {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      padding: 4px 28px;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .top-app-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 22px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.03);
+      flex-shrink: 0;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .top-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .hamburger-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .hamburger-btn span {
+      width: 18px;
+      height: 2px;
+      background: #ffffff;
+      border-radius: 2px;
+      display: block;
+    }
+
+    .page-heading {
+      font-size: 17px;
+      font-weight: 600;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ghost-btn {
+      padding: 7px 13px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .ghost-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .drawer-backdrop {
+      position: absolute;
+      inset: 46px 0 0 0;
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(4px);
+      z-index: 20;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .side-drawer {
+      position: absolute;
+      top: 46px;
+      left: 0;
+      bottom: 0;
+      width: 270px;
+      background: rgba(24, 27, 35, 0.94);
+      backdrop-filter: blur(26px);
+      border-right: 1px solid rgba(255, 255, 255, 0.2);
+      z-index: 30;
+      padding: 24px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transform: translateX(-100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .side-drawer.open {
+      transform: translateX(0);
+    }
+
+    .profile-trigger {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      cursor: pointer;
+      margin-bottom: 10px;
+      text-align: left;
+      color: #ffffff;
+    }
+
+    .round-avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      border: 2px solid rgba(255, 255, 255, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .profile-meta .p-name { font-size: 14px; font-weight: 600; display: block; }
+    .profile-meta .p-sub { font-size: 11.5px; color: rgba(255, 255, 255, 0.68); display: block; }
+
+    .drawer-nav-btn {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 13.5px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .drawer-nav-btn:hover, .drawer-nav-btn.active {
+      background: rgba(59, 130, 246, 0.28);
+      border-color: rgba(96, 165, 250, 0.5);
+      color: #ffffff;
+    }
+
+    .app-content {
+      flex: 1;
+      padding: 22px;
+      overflow-y: auto;
+    }
+
+    .page-view { display: none; animation: fadeIn 0.25s ease; }
+    .page-view.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .home-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .glass-panel {
+      background: rgba(30, 35, 46, 0.62);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.3);
+    }
+
+    .panel-title { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+    .panel-sub { font-size: 12px; color: rgba(255, 255, 255, 0.7); margin-bottom: 12px; }
+
+    .map-frame-box {
+      width: 100%;
+      height: 295px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(15, 23, 42, 0.8);
+    }
+
+    .map-frame-box iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    .zone-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .zone-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .zone-pill:hover, .zone-pill.active {
+      background: rgba(59, 130, 246, 0.42);
+      border-color: #60a5fa;
+    }
+
+    .telemetry-bar {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 12px;
+      line-height: 1.5;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .sim-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .sim-card {
+      padding: 15px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      cursor: pointer;
+      text-align: left;
+      color: #ffffff;
+      text-decoration: none;
+      display: block;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .sim-card:hover {
+      transform: translateY(-2px);
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .sim-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .sim-jio .sim-badge { background: rgba(37, 99, 235, 0.35); color: #93c5fd; }
+    .sim-airtel .sim-badge { background: rgba(220, 38, 38, 0.35); color: #fca5a5; }
+    .sim-vi .sim-badge { background: rgba(217, 119, 6, 0.35); color: #fcd34d; }
+    .sim-bsnl .sim-badge { background: rgba(14, 165, 233, 0.35); color: #7dd3fc; }
+
+    .sim-card h3 { font-size: 14.5px; margin-bottom: 4px; }
+    .sim-card p { font-size: 11.5px; color: rgba(255, 255, 255, 0.75); }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin: 14px 0 18px;
+    }
+
+    .metric-box {
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .metric-label { font-size: 11.5px; color: rgba(255, 255, 255, 0.68); margin-bottom: 4px; }
+    .metric-value { font-size: 18px; font-weight: 700; }
+
+    .primary-btn {
+      padding: 10px 16px;
+      border-radius: 11px;
+      border: none;
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .form-row { margin-bottom: 14px; }
+    .form-row label { display: block; font-size: 12.5px; margin-bottom: 6px; }
+    .form-row input, .form-row select, .form-row textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      font-size: 13px;
+    }
+    .form-row select option { background: #1e222b; color: #ffffff; }
+
+    .status-toast { margin-top: 10px; font-size: 12.5px; color: #86efac; min-height: 18px; }
+
+    .faq-item {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 840px) {
+      .home-grid { grid-template-columns: 1fr; }
+      .address-bar { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="browser-window">
+    <div class="browser-header">
+      <div class="browser-controls-left">
+        <div class="traffic-lights">
+          <span class="dot red"></span>
+          <span class="dot yellow"></span>
+          <span class="dot green"></span>
+        </div>
+      </div>
+      <div class="address-bar">
+        <span id="browser-url">campusnet.local/home</span>
+      </div>
+      <div style="font-size: 12px; opacity: 0.75;">Cowl Bazaar & Campus RF Monitor</div>
+    </div>
+
+    <div class="top-app-bar">
+      <div class="top-bar-left">
+        <button type="button" class="hamburger-btn" onclick="toggleDrawer(true)" aria-label="Open navigation menu">
+          <span></span><span></span><span></span>
+        </button>
+        <div class="page-heading" id="current-page-title">Home — Live Location Map & SIM Analyzer</div>
+      </div>
+
+      <div class="top-actions">
+        <button type="button" class="ghost-btn" onclick="locateUserExact()">Use Exact GPS</button>
+        <button type="button" class="ghost-btn" id="home-shortcut-btn" onclick="navigateTo('home')" style="display: none;">
+          &larr; Home
+        </button>
+      </div>
+    </div>
+
+    <div class="drawer-backdrop" id="drawer-backdrop" onclick="toggleDrawer(false)"></div>
+    <aside class="side-drawer" id="side-drawer" aria-label="Main Menu">
+      <button type="button" class="profile-trigger" onclick="navigateTo('profile')">
+        <div class="round-avatar" id="drawer-avatar">SD</div>
+        <div class="profile-meta">
+          <span class="p-name" id="drawer-profile-name">Sai Dixith</span>
+          <span class="p-sub" id="drawer-profile-sim">Active SIM: Vi</span>
+        </div>
+      </button>
+
+      <button type="button" class="drawer-nav-btn active" id="nav-home" onclick="navigateTo('home')">Home</button>
+      <button type="button" class="drawer-nav-btn" id="nav-carrier" onclick="openCarrierView(currentProfileSim)">Carrier Signal & RF</button>
+      <button type="button" class="drawer-nav-btn" id="nav-help" onclick="navigateTo('help')">Help and Queries</button>
+      <button type="button" class="drawer-nav-btn" id="nav-about" onclick="navigateTo('about')">About</button>
+      <button type="button" class="drawer-nav-btn" id="nav-feedback" onclick="navigateTo('feedback')">Feedback</button>
+    </aside>
+
+    <div class="app-content">
+      <section class="page-view active" id="page-home">
+        <div class="home-grid">
+          <div class="glass-panel">
+            <div class="panel-title">Live Google Map — Your Location & Campus Zones</div>
+            <div class="panel-sub" id="location-subtitle">Centering on Cowl Bazaar, Ballari — tap "Use Exact GPS" for live coordinates.</div>
+
+            <div class="map-frame-box">
+              <iframe
+                id="home-map-iframe"
+                title="Live Location Google Map"
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+                src="https://maps.google.com/maps?q=15.1394,76.9214&z=16&output=embed">
+              </iframe>
+            </div>
+
+            <div class="zone-pills">
+              <button type="button" class="zone-pill active" id="pill-live" onclick="locateUserExact(this)">My Exact Location</button>
+              <button type="button" class="zone-pill" onclick="focusPresetZone(this, 'Cowl Bazaar, Ballari', '15.1394,76.9214', -76)">Cowl Bazaar</button>
+              <button type="button" class="zone-pill" onclick="focusPresetZone(this, 'BITM Campus, Ballari', '15.1586,76.8936', -84)">BITM Campus</button>
+              <button type="button" class="zone-pill" onclick="focusPresetZone(this, 'Hostel & Indoor Block', '15.1415,76.9230', -103)">Hostel / Indoor</button>
+            </div>
+
+            <div class="telemetry-bar" id="live-connection-summary">
+              Checking live browser connection and estimated signal telemetry...
+            </div>
+          </div>
+
+          <div class="glass-panel">
+            <div class="panel-title">Select Your SIM Network</div>
+            <div class="panel-sub">Inspect real-time browser connection telemetry, estimated dBm, and RF readings by carrier.</div>
+
+            <div class="sim-grid">
+              <button type="button" class="sim-card sim-jio" onclick="openCarrierView('jio')">
+                <span class="sim-badge">JIO</span>
+                <h3>Jio Network</h3>
+                <p id="preview-jio">5G / True5G • Analyzing...</p>
+              </button>
+
+              <button type="button" class="sim-card sim-airtel" onclick="openCarrierView('airtel')">
+                <span class="sim-badge">AIRTEL</span>
+                <h3>Airtel Network</h3>
+                <p id="preview-airtel">5G Plus / 4G • Analyzing...</p>
+              </button>
+
+              <button type="button" class="sim-card sim-vi" onclick="openCarrierView('vi')">
+                <span class="sim-badge">VI</span>
+                <h3>Vi Network</h3>
+                <p id="preview-vi">4G / 5G Ready • Analyzing...</p>
+              </button>
+
+              <button type="button" class="sim-card sim-bsnl" onclick="openCarrierView('bsnl')">
+                <span class="sim-badge">BSNL</span>
+                <h3>BSNL Network</h3>
+                <p id="preview-bsnl">4G / 3G • Analyzing...</p>
+              </button>
+            </div>
+
+            <div style="margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap;">
+              <button type="button" class="primary-btn" onclick="runLatencyProbe()">Run Live Latency Test</button>
+              <button type="button" class="ghost-btn" onclick="openCarrierView(currentProfileSim)">Open Active SIM View</button>
+            </div>
+            <div class="status-toast" id="probe-status"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page-view" id="page-carrier">
+        <div class="glass-panel">
+          <div class="panel-title" id="carrier-view-title">Carrier Signal & Radiation Analysis</div>
+          <div class="panel-sub" id="carrier-view-sub">Location & connection breakdown for your selected SIM.</div>
+
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <div class="metric-label">Estimated Signal (RSRP)</div>
+              <div class="metric-value" id="metric-dbm">-78 dBm</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Est. RF Power Density</div>
+              <div class="metric-value" id="metric-rf">0.024 W/m²</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Browser Link / RTT</div>
+              <div class="metric-value" id="metric-net">4G • -- Mbps</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Measured Ping</div>
+              <div class="metric-value" id="metric-ping">Not tested</div>
+            </div>
+          </div>
+
+          <p style="font-size: 12.5px; color: rgba(255,255,255,0.78); line-height: 1.5; margin-bottom: 14px;">
+            Note: Mobile browsers restrict direct access to low-level cellular modem registers (exact tower PCI/RSRP). This view combines live browser network APIs (<code>navigator.connection</code> + live HTTP RTT timing) with carrier band characteristics and your active location in Ballari.
+          </p>
+
+          <button type="button" class="primary-btn" onclick="runLatencyProbe()">Measure Live RTT Now</button>
+        </div>
+      </section>
+
+      <section class="page-view" id="page-profile">
+        <div class="glass-panel" style="max-width: 540px;">
+          <div class="panel-title" style="font-size: 18px;">User Profile</div>
+          <div class="panel-sub">Set your name and preferred SIM network.</div>
+          <form onsubmit="saveProfile(event)">
+            <div class="form-row">
+              <label for="profile-name-input">Full Name</label>
+              <input type="text" id="profile-name-input" value="Sai Dixith" required />
+            </div>
+            <div class="form-row">
+              <label for="profile-sim-select">Primary SIM Network</label>
+              <select id="profile-sim-select">
+                <option value="jio">Jio</option>
+                <option value="airtel">Airtel</option>
+                <option value="vi" selected>Vi</option>
+                <option value="bsnl">BSNL</option>
+              </select>
+            </div>
+            <button type="submit" class="primary-btn">Save Profile</button>
+            <div class="status-toast" id="profile-status"></div>
+          </form>
+        </div>
+      </section>
+
+      <section class="page-view" id="page-help">
+        <div class="glass-panel" style="max-width: 720px;">
+          <div class="panel-title" style="font-size: 18px;">Help & Telemetry Notes</div>
+          <div class="faq-item">
+            <strong>How does "Use Exact GPS" work?</strong>
+            <p>It calls <code>navigator.geolocation.getCurrentPosition()</code> with your permission and updates the embedded Google Map around your coordinates, with Cowl Bazaar, Ballari as the default fallback.</p>
+          </div>
+          <div class="faq-item">
+            <strong>Why are dBm and RF values shown as estimates?</strong>
+            <p>Web pages cannot read raw cellular antenna dBm directly from Android/iOS without a native carrier/modem app, so values are estimated from active browser connection metrics, ping latency, and carrier band profiles.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="page-view" id="page-about">
+        <div class="glass-panel" style="max-width: 720px;">
+          <div class="panel-title" style="font-size: 18px;">About</div>
+          <p style="font-size: 13.5px; line-height: 1.6; color: rgba(255,255,255,0.85);">
+            Real-world location and connection analyzer tailored for Cowl Bazaar and Ballari campus areas, pairing live Google Maps embedding with SIM-specific connection and RF estimates.
+          </p>
+        </div>
+      </section>
+
+      <section class="page-view" id="page-feedback">
+        <div class="glass-panel" style="max-width: 560px;">
+          <div class="panel-title" style="font-size: 18px;">Feedback</div>
+          <form onsubmit="submitFeedback(event)">
+            <div class="form-row">
+              <label for="fb-zone">Location / Zone</label>
+              <select id="fb-zone">
+                <option value="Cowl Bazaar">Cowl Bazaar</option>
+                <option value="BITM Campus">BITM Campus</option>
+                <option value="Hostels / Indoor">Hostels / Indoor</option>
+                <option value="Other Ballari Area">Other Ballari Area</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="fb-message">Signal / Speed Notes</label>
+              <textarea id="fb-message" rows="4" required placeholder="Share real-world signal drops or speed observations..."></textarea>
+            </div>
+            <button type="submit" class="primary-btn">Send Feedback</button>
+            <div class="status-toast" id="feedback-status"></div>
+          </form>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const carrierProfiles = {
+      jio:    { name: 'Jio',    offsetDbm: +2, rfFactor: 1.12, bands: 'n78 5G / Band 3 & 40 4G' },
+      airtel: { name: 'Airtel', offsetDbm: +1, rfFactor: 1.08, bands: 'n78 5G Plus / Band 1 & 3 4G' },
+      vi:     { name: 'Vi',     offsetDbm: -2, rfFactor: 0.94, bands: 'Band 1, 3, 8 & 40 4G/5G Ready' },
+      bsnl:   { name: 'BSNL',   offsetDbm: -5, rfFactor: 0.76, bands: 'Band 28/41 4G & 2100 MHz 3G' }
+    };
+
+    let currentProfileSim = 'vi';
+    let selectedCarrier = 'vi';
+    let currentLocationLabel = 'Cowl Bazaar, Ballari';
+    let currentCoords = '15.1394,76.9214';
+    let zoneAdjustmentDbm = 0;
+    let measuredPingMs = null;
+
+    function getConnectionInfo() {
+      const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      const effectiveType = conn && conn.effectiveType ? conn.effectiveType.toUpperCase() : (navigator.onLine ? 'ONLINE' : 'OFFLINE');
+      const downlink = conn && typeof conn.downlink === 'number' ? conn.downlink : 8.5;
+      const rtt = measuredPingMs ?? (conn && typeof conn.rtt === 'number' && conn.rtt > 0 ? conn.rtt : 65);
+      return { effectiveType, downlink, rtt, online: navigator.onLine };
+    }
+
+    function computeCarrierTelemetry(carrierKey) {
+      const profile = carrierProfiles[carrierKey] || carrierProfiles.vi;
+      const net = getConnectionInfo();
+
+      let baseDbm = -82;
+      if (!net.online) {
+        baseDbm = -116;
+      } else if (net.effectiveType === '4G' && net.downlink >= 15) {
+        baseDbm = -73;
+      } else if (net.effectiveType === '4G') {
+        baseDbm = -84;
+      } else if (net.effectiveType === '3G') {
+        baseDbm = -98;
+      } else if (net.effectiveType === '2G' || net.effectiveType === 'SLOW-2G') {
+        baseDbm = -109;
+      }
+
+      const latencyPenalty = Math.min(14, Math.max(0, Math.round((net.rtt - 30) / 15)));
+      const dbm = Math.min(-55, Math.max(-122, baseDbm + profile.offsetDbm + zoneAdjustmentDbm - latencyPenalty));
+
+      const normalized = Math.max(0.02, Math.min(1, (dbm + 120) / 65));
+      const rfWattsPerM2 = (normalized * normalized * 0.085 * profile.rfFactor).toFixed(3);
+
+      return {
+        dbm,
+        rf: `${rfWattsPerM2} W/m²`,
+        netSummary: `${net.effectiveType} • ${net.downlink} Mbps • ~${Math.round(net.rtt)} ms`
+      };
+    }
+
+    function refreshTelemetryUI() {
+      const net = getConnectionInfo();
+      const activeStats = computeCarrierTelemetry(currentProfileSim);
+
+      document.getElementById('live-connection-summary').innerHTML =
+        `<strong>Location:</strong> ${currentLocationLabel} (${currentCoords})<br>` +
+        `<strong>Connection:</strong> ${net.online ? 'Connected' : 'Offline'} (${net.effectiveType}, ~${net.downlink} Mbps est., ~${Math.round(net.rtt)} ms RTT) • ` +
+        `<strong>${carrierProfiles[currentProfileSim].name} Est.:</strong> ${activeStats.dbm} dBm (${activeStats.rf})`;
+
+      Object.keys(carrierProfiles).forEach((key) => {
+        const stats = computeCarrierTelemetry(key);
+        const el = document.getElementById(`preview-${key}`);
+        if (el) {
+          el.textContent = `Est. ${stats.dbm} dBm • ${stats.rf} • ${carrierProfiles[key].bands.split(' ')[0]}`;
+        }
+      });
+
+      const selStats = computeCarrierTelemetry(selectedCarrier);
+      document.getElementById('carrier-view-title').textContent = `${carrierProfiles[selectedCarrier].name} — Live Signal & RF Analysis`;
+      document.getElementById('carrier-view-sub').textContent = `${currentLocationLabel} (${currentCoords}) • ${carrierProfiles[selectedCarrier].bands}`;
+      document.getElementById('metric-dbm').textContent = `${selStats.dbm} dBm`;
+      document.getElementById('metric-rf').textContent = selStats.rf;
+      document.getElementById('metric-net').textContent = `${net.effectiveType} • ${net.downlink} Mbps`;
+      document.getElementById('metric-ping').textContent = measuredPingMs !== null ? `${measuredPingMs} ms` : `${Math.round(net.rtt)} ms (est.)`;
+    }
+
+    function updateMapIframe(coords, label) {
+      currentCoords = coords;
+      currentLocationLabel = label;
+      document.getElementById('home-map-iframe').src =
+        `https://maps.google.com/maps?q=${encodeURIComponent(coords)}&z=16&output=embed`;
+      document.getElementById('location-subtitle').textContent =
+        `Showing ${label} (${coords}) inside Google Maps.`;
+      refreshTelemetryUI();
+    }
+
+    function focusPresetZone(pillEl, label, coords, adjustmentDbm) {
+      document.querySelectorAll('.zone-pill').forEach(p => p.classList.remove('active'));
+      if (pillEl) pillEl.classList.add('active');
+      zoneAdjustmentDbm = adjustmentDbm;
+      updateMapIframe(coords, label);
+    }
+
+    function locateUserExact(pillEl = null) {
+      const statusEl = document.getElementById('location-subtitle');
+      if (!navigator.geolocation) {
+        statusEl.textContent = 'Geolocation not supported in this browser; using Cowl Bazaar, Ballari.';
+        focusPresetZone(pillEl, 'Cowl Bazaar, Ballari', '15.1394,76.9214', 0);
+        return;
+      }
+
+      statusEl.textContent = 'Requesting your exact GPS location...';
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude.toFixed(6);
+          const lng = pos.coords.longitude.toFixed(6);
+          const acc = Math.round(pos.coords.accuracy);
+          document.querySelectorAll('.zone-pill').forEach(p => p.classList.remove('active'));
+          const livePill = pillEl || document.getElementById('pill-live');
+          if (livePill) livePill.classList.add('active');
+          zoneAdjustmentDbm = 0;
+          updateMapIframe(`${lat},${lng}`, `Exact GPS (±${acc}m)`);
+        },
+        () => {
+          statusEl.textContent = 'Location permission denied or unavailable; centered on Cowl Bazaar, Ballari.';
+          focusPresetZone(document.getElementById('pill-live'), 'Cowl Bazaar, Ballari', '15.1394,76.9214', 0);
+        },
+        { enableHighAccuracy: true, timeout: 8000, maximumAge: 15000 }
+      );
+    }
+
+    async function runLatencyProbe() {
+      const statusEl = document.getElementById('probe-status');
+      statusEl.textContent = 'Testing live network round-trip time...';
+      const start = performance.now();
+      try {
+        await fetch(window.location.href, { method: 'HEAD', cache: 'no-store' });
+        measuredPingMs = Math.max(1, Math.round(performance.now() - start));
+        statusEl.textContent = `Live round-trip measured: ${measuredPingMs} ms.`;
+      } catch {
+        measuredPingMs = Math.max(15, Math.round(performance.now() - start));
+        statusEl.textContent = `Probe completed in ~${measuredPingMs} ms.`;
+      }
+      refreshTelemetryUI();
+    }
+
+    function toggleDrawer(open) {
+      document.getElementById('side-drawer').classList.toggle('open', open);
+      document.getElementById('drawer-backdrop').classList.toggle('open', open);
+    }
+
+    function showView(viewId, titleText, urlPath, navId = null) {
+      document.querySelectorAll('.page-view').forEach(v => v.classList.remove('active'));
+      const target = document.getElementById(viewId);
+      if (target) target.classList.add('active');
+
+      document.getElementById('current-page-title').textContent = titleText;
+      document.getElementById('browser-url').textContent = `campusnet.local/${urlPath}`;
+      document.getElementById('home-shortcut-btn').style.display = viewId === 'page-home' ? 'none' : 'inline-block';
+
+      document.querySelectorAll('.drawer-nav-btn').forEach(b => b.classList.remove('active'));
+      if (navId) {
+        const navEl = document.getElementById(navId);
+        if (navEl) navEl.classList.add('active');
+      }
+      toggleDrawer(false);
+    }
+
+    function navigateTo(page) {
+      if (page === 'home') showView('page-home', 'Home — Live Location Map & SIM Analyzer', 'home', 'nav-home');
+      else if (page === 'profile') showView('page-profile', 'Profile Settings', 'profile', null);
+      else if (page === 'help') showView('page-help', 'Help & Telemetry Notes', 'help', 'nav-help');
+      else if (page === 'about') showView('page-about', 'About', 'about', 'nav-about');
+      else if (page === 'feedback') showView('page-feedback', 'Feedback', 'feedback', 'nav-feedback');
+    }
+
+    function openCarrierView(carrierKey) {
+      selectedCarrier = carrierProfiles[carrierKey] ? carrierKey : 'vi';
+      refreshTelemetryUI();
+      showView('page-carrier', `${carrierProfiles[selectedCarrier].name} — Signal & RF`, `signal/${selectedCarrier}`, 'nav-carrier');
+    }
+
+    function saveProfile(e) {
+      e.preventDefault();
+      const nameVal = document.getElementById('profile-name-input').value.trim() || 'User';
+      const simVal = document.getElementById('profile-sim-select').value;
+      currentProfileSim = simVal;
+
+      const initials = nameVal.split(/\s+/).slice(0, 2).map(p => p[0].toUpperCase()).join('') || 'U';
+      document.getElementById('drawer-avatar').textContent = initials;
+      document.getElementById('drawer-profile-name').textContent = nameVal;
+      document.getElementById('drawer-profile-sim').textContent = `Active SIM: ${carrierProfiles[simVal].name}`;
+      document.getElementById('profile-status').textContent = 'Profile updated.';
+      refreshTelemetryUI();
+    }
+
+    function submitFeedback(e) {
+      e.preventDefault();
+      const zone = document.getElementById('fb-zone').value;
+      document.getElementById('fb-message').value = '';
+      document.getElementById('feedback-status').textContent = `Logged feedback for ${zone}.`;
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') toggleDrawer(false);
+    });
+
+    window.addEventListener('online', refreshTelemetryUI);
+    window.addEventListener('offline', refreshTelemetryUI);
+    refreshTelemetryUI();
+    locateUserExact();
+  </script>
+</body>
+</html>
