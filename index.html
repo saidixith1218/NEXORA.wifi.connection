@@ -25,12 +25,11 @@
       color: #ffffff;
     }
 
-    /* --- GOOGLE AUTH GATE (SAME GLASS THEME) --- */
     .auth-gate {
       width: 100%;
-      max-width: 470px;
+      max-width: 485px;
       border-radius: 24px;
-      background: rgba(16, 24, 22, 0.72);
+      background: rgba(16, 24, 22, 0.74);
       backdrop-filter: blur(24px);
       -webkit-backdrop-filter: blur(24px);
       border: 1px solid rgba(255, 255, 255, 0.22);
@@ -79,7 +78,7 @@
       border-radius: 13px;
       background: rgba(255, 255, 255, 0.07);
       border: 1px solid rgba(255, 255, 255, 0.14);
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .auth-tab {
@@ -98,6 +97,105 @@
       background: rgba(52, 168, 83, 0.34);
       border: 1px solid rgba(134, 239, 172, 0.45);
       color: #ffffff;
+    }
+
+    .google-picker-trigger {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      margin-bottom: 14px;
+      transition: background 0.2s ease;
+    }
+
+    .google-picker-trigger:hover {
+      background: rgba(255, 255, 255, 0.17);
+    }
+
+    .account-count-pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.28);
+      border: 1px solid rgba(110, 231, 183, 0.45);
+      font-size: 11.5px;
+      color: #a7f3d0;
+    }
+
+    .google-account-list {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(10, 18, 16, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .google-account-list.open {
+      display: flex;
+    }
+
+    .g-acc-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      cursor: pointer;
+      text-align: left;
+      color: #fff;
+    }
+
+    .g-acc-row:hover {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: rgba(110, 231, 183, 0.45);
+    }
+
+    .g-acc-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .g-mini-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #10b981, #047857);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .g-acc-name {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .g-acc-email {
+      display: block;
+      font-size: 11.5px;
+      color: rgba(255, 255, 255, 0.72);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .auth-notice {
@@ -135,8 +233,14 @@
       line-height: 1.5;
     }
 
-    .quick-fill-btn {
+    .demo-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
       margin-top: 8px;
+    }
+
+    .quick-fill-btn {
       padding: 6px 11px;
       border-radius: 9px;
       background: rgba(255, 255, 255, 0.1);
@@ -150,7 +254,6 @@
       background: rgba(255, 255, 255, 0.18);
     }
 
-    /* --- MAIN APP WINDOW --- */
     .browser-window {
       position: relative;
       width: 100%;
@@ -642,47 +745,55 @@
 </head>
 <body>
 
-  <!-- STEP 1: MANDATORY GOOGLE ACCOUNT LOGIN / SIGN-IN GATE -->
-  <section class="auth-gate" id="auth-gate" aria-label="Google Account Sign In and Sign Up">
+  <!-- STEP 1: GOOGLE LOGIN & SIGN UP GATE WITH ACCOUNT PICKER -->
+  <section class="auth-gate" id="auth-gate" aria-label="Google Account Login and Sign Up">
     <div class="auth-brand">
       <div class="g-badge" aria-hidden="true">G</div>
       <div>
-        <h1>Connect with Google Account</h1>
-        <p>Mandatory Google sign-in &amp; sign-up for Campus RF Explorer</p>
+        <h1>Google Account Access</h1>
+        <p>Stored in memory • Login or Sign Up with Google</p>
       </div>
     </div>
 
     <div class="auth-mode-tabs" role="tablist">
-      <button type="button" class="auth-tab active" id="tab-signin" role="tab" aria-selected="true" onclick="setAuthMode('signin')">
-        Google Sign In
+      <button type="button" class="auth-tab active" id="tab-login" role="tab" aria-selected="true" onclick="setAuthMode('login')">
+        Login
       </button>
       <button type="button" class="auth-tab" id="tab-signup" role="tab" aria-selected="false" onclick="setAuthMode('signup')">
-        Google Sign Up
+        Sign Up
       </button>
     </div>
 
+    <!-- Google Accounts Chooser -->
+    <button type="button" class="google-picker-trigger" id="google-picker-btn" onclick="toggleGoogleAccountList()">
+      <span>Choose Stored Google Account</span>
+      <span class="account-count-pill" id="stored-accounts-count">0 Accounts</span>
+    </button>
+
+    <div class="google-account-list" id="google-account-list" aria-label="Stored Google Accounts"></div>
+
     <div class="auth-notice" id="auth-notice">
-      Only <strong>Google accounts</strong> (<code>@gmail.com</code> or verified Google Workspace) are accepted. Unregistered emails or wrong passwords are rejected as invalid.
+      <strong>Login Mode:</strong> Select a stored Google account above or enter your registered Google email &amp; password to log in anytime.
     </div>
 
-    <form id="auth-form" onsubmit="handleGoogleAuth(event)">
+    <form id="auth-form" onsubmit="handleGoogleAuth(event)" novalidate>
       <div class="form-row" id="signup-name-row" style="display: none;">
-        <label for="auth-name">Full Name (Google Profile)</label>
+        <label for="auth-name">Full Name (Google Account)</label>
         <input type="text" id="auth-name" placeholder="e.g., Sai Dixith L" />
       </div>
 
       <div class="form-row">
         <label for="auth-email">Google Email Address</label>
-        <input type="email" id="auth-email" required placeholder="yourname@gmail.com" autocomplete="email" />
+        <input type="email" id="auth-email" placeholder="yourname@gmail.com" autocomplete="email" />
       </div>
 
       <div class="form-row">
         <label for="auth-password">Google Account Password</label>
-        <input type="password" id="auth-password" required placeholder="Enter your password" autocomplete="current-password" />
+        <input type="password" id="auth-password" placeholder="Enter your password" autocomplete="current-password" />
       </div>
 
       <div class="form-row">
-        <label for="auth-sim">Your Primary SIM Operator (Isolated Mode)</label>
+        <label for="auth-sim">Primary SIM Operator (Isolated Mode)</label>
         <select id="auth-sim">
           <option value="jio">Jio (Exclusive Jio Telemetry Only)</option>
           <option value="airtel">Airtel (Exclusive Airtel Telemetry Only)</option>
@@ -692,19 +803,24 @@
       </div>
 
       <button type="submit" class="primary-btn" id="auth-submit-btn" style="width: 100%;">
-        Continue with Google
+        Login with Google
       </button>
 
       <div class="auth-error" id="auth-error" role="alert"></div>
     </form>
 
     <div class="demo-accounts">
-      <div><strong>Registered Sample Google Accounts (for testing):</strong></div>
+      <div><strong>Preloaded Google Accounts in Memory:</strong></div>
       <div>• <code>saidixith.l@gmail.com</code> / <code>Ballari@2026</code></div>
       <div>• <code>bitm.ece.lab@gmail.com</code> / <code>Signal#5G</code></div>
-      <button type="button" class="quick-fill-btn" onclick="fillDemoGoogleAccount()">
-        Fill Registered Google Account
-      </button>
+      <div class="demo-actions">
+        <button type="button" class="quick-fill-btn" onclick="fillDemoGoogleAccount()">
+          Fill First Account
+        </button>
+        <button type="button" class="quick-fill-btn" onclick="resetDemoAccounts()">
+          Reset Stored Accounts
+        </button>
+      </div>
     </div>
   </section>
 
@@ -759,14 +875,13 @@
       <button type="button" class="drawer-nav-btn" id="nav-feedback" onclick="navigateTo('feedback')">Feedback &amp; Logs</button>
 
       <div class="drawer-footer">
-        <button type="button" class="ghost-btn" style="width: 100%;" onclick="signOutGoogle()">
-          Sign Out Google Account
+        <button type="button" class="ghost-btn" style="width: 100%;" onclick="logoutGoogle()">
+          Logout Google Account
         </button>
       </div>
     </aside>
 
     <div class="app-content">
-      <!-- HOME VIEW -->
       <section class="page-view active" id="page-home">
         <div class="home-grid">
           <div class="glass-panel">
@@ -843,7 +958,6 @@
         </div>
       </section>
 
-      <!-- EXCLUSIVE SINGLE-CARRIER VIEW (NO OTHER PROVIDERS SHOWN) -->
       <section class="page-view" id="page-carrier">
         <div class="glass-panel">
           <div class="exclusive-banner" id="exclusive-carrier-banner">
@@ -898,11 +1012,10 @@
         </div>
       </section>
 
-      <!-- PROFILE VIEW -->
       <section class="page-view" id="page-profile">
         <div class="glass-panel" style="max-width: 560px;">
           <div class="panel-title" style="font-size: 18px;">Connected Google Profile &amp; SIM Preference</div>
-          <div class="panel-sub" id="profile-google-identity">Signed in with Google</div>
+          <div class="panel-sub" id="profile-google-identity">Logged in with Google</div>
           <form onsubmit="saveProfile(event)">
             <div class="form-row">
               <label for="profile-name-input">Full Name</label>
@@ -923,13 +1036,12 @@
         </div>
       </section>
 
-      <!-- HELP VIEW -->
       <section class="page-view" id="page-help">
         <div class="glass-panel" style="max-width: 740px;">
           <div class="panel-title" style="font-size: 18px;">Help, Google Auth &amp; Telemetry Notes</div>
           <div class="faq-item">
-            <strong>Why does sign-in require a Google account?</strong>
-            <p>Access is gated behind Google email + password verification. Only registered Google accounts (or newly signed-up valid Google emails saved in local storage) can enter; unknown emails or wrong passwords show an invalid error.</p>
+            <strong>How do Login and Sign Up work with stored Google accounts?</strong>
+            <p>Once you Sign Up with a Google email and password, the account is stored in memory so you can Login anytime. Trying to Sign Up again with an already registered Google email shows that the account is already signed up and prompts you to use Login.</p>
           </div>
           <div class="faq-item">
             <strong>How does single-carrier isolation work?</strong>
@@ -942,7 +1054,6 @@
         </div>
       </section>
 
-      <!-- ABOUT VIEW -->
       <section class="page-view" id="page-about">
         <div class="glass-panel" style="max-width: 740px;">
           <div class="panel-title" style="font-size: 18px;">About Campus &amp; Locality RF Explorer</div>
@@ -952,7 +1063,6 @@
         </div>
       </section>
 
-      <!-- FEEDBACK & LOGS VIEW -->
       <section class="page-view" id="page-feedback">
         <div class="glass-panel" style="max-width: 640px;">
           <div class="panel-title" style="font-size: 18px;">Locality Connectivity Feedback &amp; Saved Logs</div>
@@ -985,8 +1095,9 @@
 
   <script>
     const STORAGE_KEYS = {
-      accounts: 'campus_rf_google_accounts_v1',
-      logs: 'campus_rf_feedback_logs_v1'
+      accounts: 'campus_rf_google_accounts_v3',
+      session: 'campus_rf_google_session_v3',
+      logs: 'campus_rf_feedback_logs_v3'
     };
 
     const defaultAccounts = [
@@ -1004,39 +1115,68 @@
       }
     ];
 
-    function loadAccounts() {
+    let memoryAccounts = defaultAccounts.map(a => ({ ...a }));
+    let memorySession = null;
+    let memoryLogs = [];
+
+    function readStorage(key, fallback) {
       try {
-        const raw = localStorage.getItem(STORAGE_KEYS.accounts);
-        if (!raw) return [...defaultAccounts];
-        const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) && parsed.length ? parsed : [...defaultAccounts];
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
       } catch {
-        return [...defaultAccounts];
+        return fallback;
       }
+    }
+
+    function writeStorage(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch {}
+    }
+
+    function removeStorage(key) {
+      try {
+        localStorage.removeItem(key);
+      } catch {}
+    }
+
+    function loadAccounts() {
+      const stored = readStorage(STORAGE_KEYS.accounts, null);
+      if (Array.isArray(stored) && stored.length) {
+        memoryAccounts = stored;
+      }
+      return memoryAccounts;
     }
 
     function saveAccounts(list) {
-      try {
-        localStorage.setItem(STORAGE_KEYS.accounts, JSON.stringify(list));
-      } catch {}
+      memoryAccounts = list;
+      writeStorage(STORAGE_KEYS.accounts, list);
+      renderGoogleAccountList();
+    }
+
+    function loadSession() {
+      const stored = readStorage(STORAGE_KEYS.session, null);
+      return stored && stored.email ? stored : memorySession;
+    }
+
+    function saveSession(userObj) {
+      memorySession = userObj;
+      if (userObj) writeStorage(STORAGE_KEYS.session, userObj);
+      else removeStorage(STORAGE_KEYS.session);
     }
 
     function loadLogs() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEYS.logs);
-        return raw ? JSON.parse(raw) : [];
-      } catch {
-        return [];
-      }
+      const stored = readStorage(STORAGE_KEYS.logs, null);
+      if (Array.isArray(stored)) memoryLogs = stored;
+      return memoryLogs;
     }
 
     function saveLogs(list) {
-      try {
-        localStorage.setItem(STORAGE_KEYS.logs, JSON.stringify(list));
-      } catch {}
+      memoryLogs = list;
+      writeStorage(STORAGE_KEYS.logs, list);
     }
 
-    const googleAccountsDirectory = loadAccounts();
+    let googleAccountsDirectory = loadAccounts();
     let feedbackLogs = loadLogs();
 
     const carrierProfiles = {
@@ -1074,7 +1214,7 @@
       }
     };
 
-    let authMode = 'signin';
+    let authMode = 'login';
     let currentGoogleUser = null;
     let currentProfileSim = 'vi';
     let selectedCarrier = 'vi';
@@ -1088,20 +1228,70 @@
     let measuredJitterMs = null;
     let signalSamples = [-80, -78, -79, -77, -78];
 
+    function renderGoogleAccountList() {
+      const countEl = document.getElementById('stored-accounts-count');
+      const listEl = document.getElementById('google-account-list');
+      const total = googleAccountsDirectory.length;
+      countEl.textContent = `${total} ${total === 1 ? 'Account' : 'Accounts'}`;
+
+      if (!total) {
+        listEl.innerHTML = '<div style="font-size:12px;opacity:0.75;">No Google accounts in memory. Switch to Sign Up to create one.</div>';
+        return;
+      }
+
+      listEl.innerHTML = googleAccountsDirectory.map((acc) => {
+        const initials = (acc.name || acc.email)
+          .split(/\s+/)
+          .slice(0, 2)
+          .map(p => p[0] ? p[0].toUpperCase() : '')
+          .join('') || 'G';
+        const simLabel = carrierProfiles[acc.sim] ? carrierProfiles[acc.sim].name : 'Vi';
+        return `
+          <button type="button" class="g-acc-row" onclick="selectStoredGoogleAccount('${acc.email.replace(/'/g, "\\'")}')">
+            <div class="g-acc-left">
+              <div class="g-mini-avatar">${initials}</div>
+              <div style="min-width:0;">
+                <span class="g-acc-name">${acc.name}</span>
+                <span class="g-acc-email">${acc.email}</span>
+              </div>
+            </div>
+            <span style="font-size:11px;opacity:0.78;flex-shrink:0;">SIM: ${simLabel}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleGoogleAccountList() {
+      renderGoogleAccountList();
+      document.getElementById('google-account-list').classList.toggle('open');
+    }
+
+    function selectStoredGoogleAccount(email) {
+      const acc = googleAccountsDirectory.find(a => a.email.toLowerCase() === email.toLowerCase());
+      if (!acc) return;
+
+      setAuthMode('login');
+      document.getElementById('auth-email').value = acc.email;
+      document.getElementById('auth-password').value = acc.password;
+      document.getElementById('auth-sim').value = acc.sim || 'vi';
+      document.getElementById('google-account-list').classList.remove('open');
+      hideAuthError();
+    }
+
     function setAuthMode(mode) {
       authMode = mode;
       const isSignup = mode === 'signup';
-      document.getElementById('tab-signin').classList.toggle('active', !isSignup);
+      document.getElementById('tab-login').classList.toggle('active', !isSignup);
       document.getElementById('tab-signup').classList.toggle('active', isSignup);
-      document.getElementById('tab-signin').setAttribute('aria-selected', String(!isSignup));
+      document.getElementById('tab-login').setAttribute('aria-selected', String(!isSignup));
       document.getElementById('tab-signup').setAttribute('aria-selected', String(isSignup));
       document.getElementById('signup-name-row').style.display = isSignup ? 'block' : 'none';
       document.getElementById('auth-submit-btn').textContent = isSignup
-        ? 'Create & Connect Google Account'
-        : 'Sign In with Google Account';
+        ? 'Sign Up with Google'
+        : 'Login with Google';
       document.getElementById('auth-notice').innerHTML = isSignup
-        ? 'Register a new <strong>Google account</strong> (<code>@gmail.com</code> or Google Workspace) with a password to connect.'
-        : 'Only <strong>existing registered Google accounts</strong> and matching passwords are accepted. Unknown accounts show as invalid.';
+        ? '<strong>Sign Up Mode:</strong> Create a new account with an unused Google email (<code>@gmail.com</code>). If the email is already signed up, you must use <strong>Login</strong>.'
+        : '<strong>Login Mode:</strong> Choose a stored Google account above or enter your registered Google email &amp; password.';
       hideAuthError();
     }
 
@@ -1118,15 +1308,39 @@
     }
 
     function fillDemoGoogleAccount() {
-      setAuthMode('signin');
-      document.getElementById('auth-email').value = 'saidixith.l@gmail.com';
-      document.getElementById('auth-password').value = 'Ballari@2026';
-      hideAuthError();
+      if (!googleAccountsDirectory.length) return;
+      selectStoredGoogleAccount(googleAccountsDirectory[0].email);
+    }
+
+    function resetDemoAccounts() {
+      googleAccountsDirectory = defaultAccounts.map(a => ({ ...a }));
+      saveAccounts(googleAccountsDirectory);
+      fillDemoGoogleAccount();
+      showAuthError('Stored Google accounts reset to defaults. Ready for Login.');
     }
 
     function isGoogleEmail(email) {
       const normalized = email.trim().toLowerCase();
       return /^[^\s@]+@(gmail\.com|googlemail\.com|[a-z0-9-]+\.google\.com)$/i.test(normalized);
+    }
+
+    function enterAuthenticatedApp(userObj) {
+      currentGoogleUser = {
+        email: userObj.email,
+        name: userObj.name,
+        sim: carrierProfiles[userObj.sim] ? userObj.sim : 'vi'
+      };
+      currentProfileSim = currentGoogleUser.sim;
+      selectedCarrier = currentGoogleUser.sim;
+      saveSession(currentGoogleUser);
+
+      syncUserProfileUI();
+      renderLogs();
+
+      document.getElementById('auth-gate').style.display = 'none';
+      document.getElementById('browser-window').classList.add('authenticated');
+      refreshTelemetryUI();
+      locateUserExact();
     }
 
     function handleGoogleAuth(event) {
@@ -1138,40 +1352,51 @@
       const simInput = document.getElementById('auth-sim').value;
       const nameInput = document.getElementById('auth-name').value.trim();
 
-      if (!isGoogleEmail(emailInput)) {
-        showAuthError('Invalid Google account: Please enter a valid Google email address (e.g., @gmail.com).');
+      if (!emailInput) {
+        showAuthError('Invalid Google account: Please enter your Google email address.');
         return;
       }
 
-      if (passwordInput.length < 6) {
+      if (!isGoogleEmail(emailInput)) {
+        showAuthError('Invalid Google account: Only Google addresses (@gmail.com, @googlemail.com, or *.google.com) are allowed.');
+        return;
+      }
+
+      if (!passwordInput || passwordInput.length < 6) {
         showAuthError('Invalid password: Google account password must be at least 6 characters.');
         return;
       }
 
-      const existing = googleAccountsDirectory.find(acc => acc.email === emailInput);
+      const existing = googleAccountsDirectory.find(acc => acc.email.toLowerCase() === emailInput);
 
-      if (authMode === 'signin') {
+      if (authMode === 'login') {
         if (!existing) {
-          showAuthError('Invalid Google account: No existing Google account found for this email. Switch to Google Sign Up to register.');
+          showAuthError('Invalid Google account: This email is not signed up yet. Switch to "Sign Up" to register it first.');
           return;
         }
         if (existing.password !== passwordInput) {
-          showAuthError('Invalid credentials: Incorrect password for this Google account.');
+          showAuthError('Invalid password: Incorrect password for this stored Google account.');
           return;
         }
         existing.sim = simInput || existing.sim;
         saveAccounts(googleAccountsDirectory);
-        currentGoogleUser = {
+        enterAuthenticatedApp({
           email: existing.email,
           name: existing.name,
           sim: existing.sim
-        };
+        });
       } else {
         if (existing) {
-          showAuthError('This Google email is already registered. Please use Google Sign In with your password.');
+          showAuthError('This Google account is already signed up. You cannot sign up again with this email—please switch to "Login" and sign in.');
           return;
         }
-        const derivedName = nameInput || emailInput.split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+        const derivedName =
+          nameInput ||
+          emailInput
+            .split('@')[0]
+            .replace(/[._-]+/g, ' ')
+            .replace(/\b\w/g, c => c.toUpperCase());
+
         const newAcc = {
           email: emailInput,
           password: passwordInput,
@@ -1180,7 +1405,523 @@
         };
         googleAccountsDirectory.push(newAcc);
         saveAccounts(googleAccountsDirectory);
-        currentGoogleUser = {
+        enterAuthenticatedApp({
           email: newAcc.email,
           name: newAcc.name,
-          sim:
+          sim: newAcc.sim
+        });
+      }
+    }
+
+    function logoutGoogle() {
+      currentGoogleUser = null;
+      saveSession(null);
+      toggleDrawer(false);
+      document.getElementById('browser-window').classList.remove('authenticated');
+      document.getElementById('auth-gate').style.display = 'block';
+      document.getElementById('auth-password').value = '';
+      renderGoogleAccountList();
+      hideAuthError();
+    }
+
+    function syncUserProfileUI() {
+      if (!currentGoogleUser) return;
+      const initials = currentGoogleUser.name
+        .split(/\s+/)
+        .slice(0, 2)
+        .map(p => p[0] ? p[0].toUpperCase() : '')
+        .join('') || 'G';
+
+      document.getElementById('drawer-avatar').textContent = initials;
+      document.getElementById('drawer-profile-name').textContent = currentGoogleUser.name;
+      document.getElementById('drawer-profile-email').textContent = currentGoogleUser.email;
+      document.getElementById('drawer-profile-sim').textContent =
+        `Active SIM: ${carrierProfiles[currentProfileSim].name} (Isolated)`;
+      document.getElementById('header-google-badge').textContent =
+        `Google • ${currentGoogleUser.email}`;
+      document.getElementById('profile-name-input').value = currentGoogleUser.name;
+      document.getElementById('profile-sim-select').value = currentProfileSim;
+      document.getElementById('profile-google-identity').textContent =
+        `Verified Google Account: ${currentGoogleUser.email}`;
+    }
+
+    function getConnectionInfo() {
+      const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      const effectiveType = conn && conn.effectiveType
+        ? conn.effectiveType.toUpperCase()
+        : (navigator.onLine ? 'ONLINE' : 'OFFLINE');
+      const downlink = conn && typeof conn.downlink === 'number' ? conn.downlink : 8.5;
+      const rtt = measuredPingMs ?? (conn && typeof conn.rtt === 'number' && conn.rtt > 0 ? conn.rtt : 62);
+      const saveData = Boolean(conn && conn.saveData);
+      const linkLabel = saveData ? `${effectiveType} (Data Saver)` : effectiveType;
+
+      return { effectiveType: linkLabel, downlink, rtt, online: navigator.onLine };
+    }
+
+    function computeCarrierTelemetry(carrierKey) {
+      const profile = carrierProfiles[carrierKey] || carrierProfiles.vi;
+      const net = getConnectionInfo();
+
+      let baseDbm = -82;
+      if (!net.online) {
+        baseDbm = -116;
+      } else if (net.effectiveType.includes('4G') && net.downlink >= 15) {
+        baseDbm = -72;
+      } else if (net.effectiveType.includes('4G')) {
+        baseDbm = -83;
+      } else if (net.effectiveType.includes('3G')) {
+        baseDbm = -97;
+      } else if (net.effectiveType.includes('2G')) {
+        baseDbm = -108;
+      }
+
+      const latencyPenalty = Math.min(14, Math.max(0, Math.round((net.rtt - 28) / 14)));
+      const dbm = Math.min(-55, Math.max(-122, baseDbm + profile.offsetDbm + zoneAdjustmentDbm - latencyPenalty));
+
+      const normalized = Math.max(0.02, Math.min(1, (dbm + 120) / 65));
+      const rfWattsPerM2 = (normalized * normalized * 0.085 * profile.rfFactor).toFixed(3);
+
+      let quality = 'Weak';
+      if (dbm >= -75) quality = 'Strong';
+      else if (dbm >= -88) quality = 'Moderate';
+      else if (dbm >= -102) quality = 'Marginal';
+
+      return {
+        dbm,
+        quality,
+        rf: `${rfWattsPerM2} W/m²`,
+        netSummary: `${net.effectiveType} • ${net.downlink} Mbps • ~${Math.round(net.rtt)} ms`
+      };
+    }
+
+    function renderSignalHistory(latestDbm) {
+      signalSamples.push(latestDbm);
+      if (signalSamples.length > 14) signalSamples.shift();
+
+      const barsEl = document.getElementById('signal-history-bars');
+      const labelEl = document.getElementById('history-summary-label');
+      if (!barsEl || !labelEl) return;
+
+      barsEl.innerHTML = '';
+      const minVal = Math.min(...signalSamples, -120);
+      const maxVal = Math.max(...signalSamples, -60);
+      const span = Math.max(10, maxVal - minVal);
+
+      signalSamples.forEach((val) => {
+        const pct = Math.max(18, Math.min(100, Math.round(((val - minVal) / span) * 100)));
+        const bar = document.createElement('div');
+        bar.className = 'h-bar';
+        bar.style.height = `${pct}%`;
+        bar.title = `${val} dBm`;
+        barsEl.appendChild(bar);
+      });
+
+      const avg = Math.round(signalSamples.reduce((a, b) => a + b, 0) / signalSamples.length);
+      labelEl.textContent =
+        `Recent ${carrierProfiles[selectedCarrier].name} Signal Samples (${signalSamples.length} pts) • Avg: ${avg} dBm • Latest: ${latestDbm} dBm`;
+    }
+
+    function refreshTelemetryUI() {
+      const net = getConnectionInfo();
+      const activeStats = computeCarrierTelemetry(currentProfileSim);
+
+      document.getElementById('live-connection-summary').innerHTML =
+        `<strong>Exact Locality:</strong> ${currentLocationLabel} <em>(${currentLocalityDetail})</em><br>` +
+        `<strong>Coordinates &amp; Zone:</strong> ${currentCoords} • <strong>Environment:</strong> ${terrainClass}<br>` +
+        `<strong>Internet / Mobile Data:</strong> ${net.online ? 'Active' : 'Offline'} (${net.netSummary}) • ` +
+        `<strong>${carrierProfiles[currentProfileSim].name} Only:</strong> ${activeStats.dbm} dBm (${activeStats.quality}, ${activeStats.rf})`;
+
+      Object.keys(carrierProfiles).forEach((key) => {
+        const stats = computeCarrierTelemetry(key);
+        const el = document.getElementById(`preview-${key}`);
+        if (el) {
+          el.textContent = `${stats.dbm} dBm (${stats.quality}) • ${stats.rf} • ${net.effectiveType}`;
+        }
+      });
+
+      const selProfile = carrierProfiles[selectedCarrier];
+      const selStats = computeCarrierTelemetry(selectedCarrier);
+
+      document.getElementById('exclusive-badge-text').textContent = `EXCLUSIVE ${selProfile.tag} VIEW:`;
+      document.getElementById('exclusive-mode-note').textContent =
+        `Displaying strictly ${selProfile.name} connectivity for ${currentLocationLabel}—no other network providers are shown.`;
+
+      document.getElementById('carrier-view-title').textContent =
+        `${selProfile.name} — Exclusive Signal, Locality & RF Analysis`;
+      document.getElementById('carrier-view-sub').textContent =
+        `${currentLocationLabel} (${currentLocalityDetail}) • ${selProfile.bands}`;
+
+      document.getElementById('metric-locality').textContent = currentLocationLabel;
+      document.getElementById('metric-coords').textContent = `${currentCoords} • ${terrainClass}`;
+      document.getElementById('metric-dbm').textContent = `${selStats.dbm} dBm`;
+      document.getElementById('metric-propagation').textContent = `${selStats.quality} • ${selProfile.propagationNote}`;
+      document.getElementById('metric-rf').textContent = selStats.rf;
+      document.getElementById('metric-bands').textContent = selProfile.bands;
+      document.getElementById('metric-net').textContent = `${net.effectiveType} • ${net.downlink} Mbps`;
+
+      const jitterText = measuredJitterMs !== null ? ` • Jitter: ${measuredJitterMs} ms` : '';
+      document.getElementById('metric-ping').textContent =
+        measuredPingMs !== null
+          ? `Avg RTT: ${measuredPingMs} ms${jitterText}`
+          : `Est. RTT: ${Math.round(net.rtt)} ms`;
+
+      renderSignalHistory(selStats.dbm);
+    }
+
+    function buildMapEmbedSrc(coords) {
+      return `https://www.google.com/maps?q=${encodeURIComponent(coords)}&z=17&t=${mapLayerType}&output=embed`;
+    }
+
+    function toggleMapLayer() {
+      mapLayerType = mapLayerType === 'm' ? 'k' : 'm';
+      document.getElementById('map-type-btn').textContent =
+        mapLayerType === 'k' ? 'Map: Satellite' : 'Map: Standard';
+      document.getElementById('home-map-iframe').src = buildMapEmbedSrc(currentCoords);
+    }
+
+    async function resolveLocalityFromCoords(lat, lng, fallbackLabel, fallbackDetail) {
+      try {
+        const res = await fetch(
+          `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}&zoom=17&addressdetails=1`,
+          { headers: { 'Accept': 'application/json' } }
+        );
+        if (!res.ok) throw new Error('Reverse geocode failed');
+        const data = await res.json();
+        const addr = data.address || {};
+        const localSpot =
+          addr.neighbourhood ||
+          addr.suburb ||
+          addr.road ||
+          addr.hamlet ||
+          addr.village ||
+          fallbackLabel;
+        const cityOrDistrict =
+          addr.city ||
+          addr.town ||
+          addr.county ||
+          addr.state_district ||
+          'Ballari';
+
+        currentLocationLabel = localSpot === cityOrDistrict ? localSpot : `${localSpot}, ${cityOrDistrict}`;
+        currentLocalityDetail = data.display_name || fallbackDetail;
+        document.getElementById('location-subtitle').textContent =
+          `Exact Locality: ${currentLocationLabel} (${lat}, ${lng}) — synced with Google Map.`;
+      } catch {
+        currentLocationLabel = fallbackLabel;
+        currentLocalityDetail = fallbackDetail;
+        document.getElementById('location-subtitle').textContent =
+          `Showing ${currentLocationLabel} (${lat}, ${lng}) on Google Map.`;
+      }
+      refreshTelemetryUI();
+    }
+
+    function updateMapIframe(coords, label, detail) {
+      currentCoords = coords;
+      currentLocationLabel = label;
+      currentLocalityDetail = detail;
+      document.getElementById('home-map-iframe').src = buildMapEmbedSrc(coords);
+      document.getElementById('location-subtitle').textContent =
+        `Pinpointed ${label} (${coords}) on Google Map.`;
+      refreshTelemetryUI();
+
+      const [lat, lng] = coords.split(',').map(v => v.trim());
+      if (lat && lng) {
+        resolveLocalityFromCoords(lat, lng, label, detail);
+      }
+    }
+
+    async function searchCustomPlace(event) {
+      event.preventDefault();
+      const raw = document.getElementById('custom-place-input').value.trim();
+      if (!raw) return;
+
+      const coordMatch = raw.match(/^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/);
+      if (coordMatch) {
+        const lat = Number(coordMatch[1]).toFixed(6);
+        const lng = Number(coordMatch[2]).toFixed(6);
+        terrainClass = 'Custom Coordinate Pin';
+        updateMapIframe(`${lat},${lng}`, `Custom Pin (${lat}, ${lng})`, `Coordinates ${lat}, ${lng}`);
+        return;
+      }
+
+      document.getElementById('location-subtitle').textContent = `Searching "${raw}"...`;
+      try {
+        const res = await fetch(
+          `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=${encodeURIComponent(raw)}`,
+          { headers: { 'Accept': 'application/json' } }
+        );
+        const results = await res.json();
+        if (Array.isArray(results) && results.length > 0) {
+          const item = results[0];
+          const lat = Number(item.lat).toFixed(6);
+          const lng = Number(item.lon).toFixed(6);
+          const shortTitle = item.name || raw;
+          terrainClass = 'Searched Locality';
+          updateMapIframe(`${lat},${lng}`, shortTitle, item.display_name || shortTitle);
+        } else {
+          document.getElementById('location-subtitle').textContent =
+            `No match found for "${raw}". Try coordinates like 15.1394,76.9214.`;
+        }
+      } catch {
+        document.getElementById('location-subtitle').textContent =
+          `Could not reach geocoder for "${raw}".`;
+      }
+    }
+
+    function focusPresetZone(pillEl, label, coords, adjustmentDbm, envLabel) {
+      document.querySelectorAll('.zone-pill').forEach(p => p.classList.remove('active'));
+      if (pillEl) pillEl.classList.add('active');
+      zoneAdjustmentDbm = adjustmentDbm;
+      terrainClass = envLabel;
+      updateMapIframe(coords, label, `${label}, Karnataka, India`);
+    }
+
+    function locateUserExact(pillEl = null) {
+      const statusEl = document.getElementById('location-subtitle');
+      if (!navigator.geolocation) {
+        statusEl.textContent = 'Geolocation unavailable in browser; using Cowl Bazaar, Ballari.';
+        focusPresetZone(pillEl, 'Cowl Bazaar, Ballari', '15.1394,76.9214', 0, 'Urban Commercial');
+        return;
+      }
+
+      statusEl.textContent = 'Acquiring exact GPS coordinates and resolving local place...';
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude.toFixed(6);
+          const lng = pos.coords.longitude.toFixed(6);
+          const acc = Math.round(pos.coords.accuracy);
+          document.querySelectorAll('.zone-pill').forEach(p => p.classList.remove('active'));
+          const livePill = pillEl || document.getElementById('pill-live');
+          if (livePill) livePill.classList.add('active');
+          zoneAdjustmentDbm = 0;
+          terrainClass = `Live GPS (±${acc}m accuracy)`;
+          updateMapIframe(`${lat},${lng}`, `GPS Locality (±${acc}m)`, `Live GPS Coordinates ${lat}, ${lng}`);
+        },
+        () => {
+          statusEl.textContent = 'GPS permission denied or unavailable; centered on Cowl Bazaar, Ballari.';
+          focusPresetZone(document.getElementById('pill-live'), 'Cowl Bazaar, Ballari', '15.1394,76.9214', 0, 'Urban Commercial');
+        },
+        { enableHighAccuracy: true, timeout: 9000, maximumAge: 10000 }
+      );
+    }
+
+    async function runLatencyBurst() {
+      const homeToast = document.getElementById('probe-status');
+      const carrierToast = document.getElementById('carrier-probe-status');
+      const startMsg = 'Running 5-sample RTT & jitter probe...';
+      homeToast.textContent = startMsg;
+      carrierToast.textContent = startMsg;
+
+      const samples = [];
+      for (let i = 0; i < 5; i++) {
+        const t0 = performance.now();
+        try {
+          await fetch(`${window.location.href}${window.location.href.includes('?') ? '&' : '?'}rtt_probe=${Date.now()}_${i}`, {
+            method: 'HEAD',
+            cache: 'no-store'
+          });
+        } catch {}
+        samples.push(Math.max(1, Math.round(performance.now() - t0)));
+      }
+
+      const avg = Math.round(samples.reduce((a, b) => a + b, 0) / samples.length);
+      let diffSum = 0;
+      for (let i = 1; i < samples.length; i++) {
+        diffSum += Math.abs(samples[i] - samples[i - 1]);
+      }
+      measuredPingMs = avg;
+      measuredJitterMs = samples.length > 1 ? Math.round(diffSum / (samples.length - 1)) : 0;
+
+      const doneMsg = `5x probe complete: Avg RTT ${measuredPingMs} ms • Jitter ${measuredJitterMs} ms (${currentLocationLabel}).`;
+      homeToast.textContent = doneMsg;
+      carrierToast.textContent = doneMsg;
+      refreshTelemetryUI();
+    }
+
+    function exportTelemetryJson() {
+      const stats = computeCarrierTelemetry(selectedCarrier);
+      const net = getConnectionInfo();
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        userEmail: currentGoogleUser ? currentGoogleUser.email : null,
+        exclusiveCarrier: carrierProfiles[selectedCarrier].name,
+        locality: currentLocationLabel,
+        localityDetail: currentLocalityDetail,
+        coordinates: currentCoords,
+        environment: terrainClass,
+        estimatedDbm: stats.dbm,
+        signalQuality: stats.quality,
+        estimatedRfDensity: stats.rf,
+        connection: net,
+        measuredPingMs,
+        measuredJitterMs,
+        recentSignalSamplesDbm: signalSamples
+      };
+
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `telemetry-${selectedCarrier}-${Date.now()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      document.getElementById('carrier-probe-status').textContent = 'Exported telemetry JSON file.';
+    }
+
+    function exportLogsCsv() {
+      if (!feedbackLogs.length) {
+        document.getElementById('feedback-status').textContent = 'No feedback logs to export yet.';
+        return;
+      }
+      const escapeCsv = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const header = ['timestamp', 'userEmail', 'carrier', 'zone', 'locality', 'coords', 'notes'].join(',');
+      const rows = feedbackLogs.map(r =>
+        [r.timestamp, r.userEmail, r.carrier, r.zone, r.locality, r.coords, r.notes].map(escapeCsv).join(',')
+      );
+      const blob = new Blob([[header, ...rows].join('\n')], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `locality-feedback-${Date.now()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      document.getElementById('feedback-status').textContent = 'Exported feedback logs as CSV.';
+    }
+
+    function renderLogs() {
+      const container = document.getElementById('feedback-log-list');
+      if (!container) return;
+      if (!feedbackLogs.length) {
+        container.innerHTML = '<div class="log-entry" style="opacity:0.7;">No saved locality logs yet.</div>';
+        return;
+      }
+      container.innerHTML = feedbackLogs
+        .slice()
+        .reverse()
+        .map(item => `
+          <div class="log-entry">
+            <strong>${item.carrier}</strong> • ${item.zone} (${item.locality})<br>
+            <span>${item.notes}</span><br>
+            <span style="opacity:0.65;font-size:11px;">${item.userEmail} • ${new Date(item.timestamp).toLocaleString()}</span>
+          </div>
+        `).join('');
+    }
+
+    function toggleDrawer(open) {
+      document.getElementById('side-drawer').classList.toggle('open', open);
+      document.getElementById('drawer-backdrop').classList.toggle('open', open);
+    }
+
+    function showView(viewId, titleText, urlPath, navId = null) {
+      document.querySelectorAll('.page-view').forEach(v => v.classList.remove('active'));
+      const target = document.getElementById(viewId);
+      if (target) target.classList.add('active');
+
+      document.getElementById('current-page-title').textContent = titleText;
+      document.getElementById('browser-url').textContent = `campusnet.local/${urlPath}`;
+      document.getElementById('home-shortcut-btn').style.display = viewId === 'page-home' ? 'none' : 'inline-block';
+
+      document.querySelectorAll('.drawer-nav-btn').forEach(b => b.classList.remove('active'));
+      if (navId) {
+        const navEl = document.getElementById(navId);
+        if (navEl) navEl.classList.add('active');
+      }
+      toggleDrawer(false);
+    }
+
+    function navigateTo(page) {
+      if (page === 'home') showView('page-home', 'Home — Exact Locality Map & Single-SIM Analyzer', 'home', 'nav-home');
+      else if (page === 'profile') showView('page-profile', 'Google Profile & SIM Settings', 'profile', null);
+      else if (page === 'help') showView('page-help', 'Help & Telemetry Notes', 'help', 'nav-help');
+      else if (page === 'about') showView('page-about', 'About', 'about', 'nav-about');
+      else if (page === 'feedback') {
+        renderLogs();
+        showView('page-feedback', 'Locality Feedback & Logs', 'feedback', 'nav-feedback');
+      }
+    }
+
+    function openCarrierView(carrierKey) {
+      selectedCarrier = carrierProfiles[carrierKey] ? carrierKey : currentProfileSim;
+      refreshTelemetryUI();
+      showView(
+        'page-carrier',
+        `${carrierProfiles[selectedCarrier].name} Only — Signal & RF`,
+        `exclusive/${selectedCarrier}`,
+        'nav-carrier'
+      );
+    }
+
+    function saveProfile(e) {
+      e.preventDefault();
+      if (!currentGoogleUser) return;
+      const nameVal = document.getElementById('profile-name-input').value.trim() || currentGoogleUser.name;
+      const simVal = document.getElementById('profile-sim-select').value;
+      currentGoogleUser.name = nameVal;
+      currentGoogleUser.sim = simVal;
+      currentProfileSim = simVal;
+      selectedCarrier = simVal;
+
+      const acc = googleAccountsDirectory.find(a => a.email.toLowerCase() === currentGoogleUser.email.toLowerCase());
+      if (acc) {
+        acc.name = nameVal;
+        acc.sim = simVal;
+        saveAccounts(googleAccountsDirectory);
+      }
+      saveSession(currentGoogleUser);
+
+      syncUserProfileUI();
+      document.getElementById('profile-status').textContent =
+        `Saved for ${currentGoogleUser.email} • Exclusive SIM set to ${carrierProfiles[simVal].name}.`;
+      refreshTelemetryUI();
+    }
+
+    function submitFeedback(e) {
+      e.preventDefault();
+      const zone = document.getElementById('fb-zone').value;
+      const notes = document.getElementById('fb-message').value.trim();
+      if (!notes) return;
+
+      feedbackLogs.push({
+        timestamp: new Date().toISOString(),
+        userEmail: currentGoogleUser ? currentGoogleUser.email : 'unknown',
+        carrier: carrierProfiles[currentProfileSim].name,
+        zone,
+        locality: currentLocationLabel,
+        coords: currentCoords,
+        notes
+      });
+      saveLogs(feedbackLogs);
+      document.getElementById('fb-message').value = '';
+      document.getElementById('feedback-status').textContent =
+        `Saved ${carrierProfiles[currentProfileSim].name} log for ${zone} (${currentLocationLabel}).`;
+      renderLogs();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') toggleDrawer(false);
+    });
+
+    window.addEventListener('online', refreshTelemetryUI);
+    window.addEventListener('offline', refreshTelemetryUI);
+
+    const netApi = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    if (netApi && typeof netApi.addEventListener === 'function') {
+      netApi.addEventListener('change', refreshTelemetryUI);
+    }
+
+    renderGoogleAccountList();
+
+    const savedSession = loadSession();
+    if (savedSession && isGoogleEmail(savedSession.email)) {
+      const matched = googleAccountsDirectory.find(a => a.email.toLowerCase() === savedSession.email.toLowerCase());
+      if (matched) {
+        enterAuthenticatedApp({
+          email: matched.email,
+          name: savedSession.name || matched.name,
+          sim: savedSession.sim || matched.sim
+        });
+      }
+    }
+  </script>
+</body>
+</html>
